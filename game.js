@@ -12,13 +12,13 @@
 
   // Horizontal sprite sheets; each frame is square and its size equals the sheet height.
   const frogAnimations = {
-    idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5.4,loop:true},
-    run:{src:"assets/frog/frog-run.png",frames:8,fps:15.5,loop:true},
-    jump:{src:"assets/frog/frog-jump.png",frames:5,fps:10.8,loop:false},
-    fall:{src:"assets/frog/frog-fall.png",frames:3,fps:7.6,loop:true},
-    land:{src:"assets/frog/frog-land.png",frames:3,fps:12.9,loop:false},
-    bounce:{src:"assets/frog/frog-bounce.png",frames:3,fps:15.1,loop:false},
-    death:{src:"assets/frog/frog-death.png",frames:6,fps:9.7,loop:false}
+    idle:{src:"assets/frog/frog-idle.png",frames:4,fps:6,loop:true},
+    run:{src:"assets/frog/frog-run.png",frames:8,fps:17,loop:true},
+    jump:{src:"assets/frog/frog-jump.png",frames:5,fps:12,loop:false},
+    fall:{src:"assets/frog/frog-fall.png",frames:3,fps:8.5,loop:true},
+    land:{src:"assets/frog/frog-land.png",frames:3,fps:14,loop:false},
+    bounce:{src:"assets/frog/frog-bounce.png",frames:3,fps:17,loop:false},
+    death:{src:"assets/frog/frog-death.png",frames:6,fps:11,loop:false}
   };
   for (const a of Object.values(frogAnimations)) { a.image=new Image(); a.image.src=a.src; }
 
