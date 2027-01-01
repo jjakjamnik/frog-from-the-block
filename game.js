@@ -40,9 +40,10 @@
   const platformW = 225;
   const widePlatformW = 435;
   const platformH = 17;
+  const sideWidth = 86;
   function makePlatform(x,y) {
     const w = Math.random() < 0.24 ? widePlatformW : platformW;
-    return {x:clamp(x,8,W-w-8),y,w,h:platformH};
+    return {x:clamp(x,sideWidth,W-sideWidth-w),y,w,h:platformH};
   }
 
   function reset() {
@@ -103,7 +104,7 @@
     const direction=(keys.right?1:0)-(keys.left?1:0);
     if(direction) { player.vx=direction*moveSpeed; player.facing=direction; }
     else player.vx*=Math.pow(.001,dt);
-    player.x+=player.vx*dt;
+    player.x=clamp(player.x+player.vx*dt,sideWidth,W-sideWidth-player.w);
     if(player.x<-player.w) player.x=W;
     if(player.x>W) player.x=-player.w;
 
@@ -157,14 +158,12 @@
   }
 
   function drawBackground() {
-    const imageIndex=Math.floor(Math.max(0,-cameraY)/720)%wallImages.length;
-    const img=wallImages[imageIndex];
-    if(img.complete && img.naturalWidth) {
-      const scale=H/img.naturalHeight;
-      const tileW=img.naturalWidth*scale;
-      const offset=((cameraY*.18)%tileW);
-      for(let x=offset-tileW;x<W+tileW;x+=tileW) ctx.drawImage(img,x,0,tileW,H);
-      ctx.fillStyle="rgba(13,16,24,.24)"; ctx.fillRect(0,0,W,H);
+    // Same wall texture at every height, with no cycling or horizontal drift.
+    if(wallImage.complete && wallImage.naturalWidth) {
+      const scale=H/wallImage.naturalHeight;
+      const tileW=wallImage.naturalWidth*scale;
+      for(let x=0;x<W;x+=tileW) ctx.drawImage(wallImage,x,0,tileW,H);
+      ctx.fillStyle="rgba(13,16,24,.22)"; ctx.fillRect(0,0,W,H);
     } else {
       ctx.fillStyle="#59372f"; ctx.fillRect(0,0,W,H);
       ctx.strokeStyle="#8b5747"; ctx.lineWidth=4;
@@ -173,9 +172,48 @@
         ctx.strokeRect(x+ox,y,70,34);
       }
     }
-    // Side fire-escape rails frame the climbing space.
-    ctx.fillStyle="rgba(20,22,27,.7)"; ctx.fillRect(0,0,9,H); ctx.fillRect(W-9,0,9,H);
-    ctx.fillStyle="rgba(185,237,90,.12)"; ctx.fillRect(9,0,2,H); ctx.fillRect(W-11,0,2,H);
+    drawBuildingSides();
+  }
+
+  function drawBuildingSides() {
+    // Fixed facade details live in narrow margins outside the climbing lane.
+    ctx.fillStyle="#24262a";
+    ctx.fillRect(0,0,sideWidth,H);
+    ctx.fillRect(W-sideWidth,0,sideWidth,H);
+    for(let side=0;side<2;side++) {
+      const sx=side===0?0:W-sideWidth;
+      ctx.fillStyle="#34383a";
+      ctx.fillRect(sx+7,0,5,H);
+      ctx.fillStyle="#111619";
+      ctx.fillRect(sx+sideWidth-15,0,4,H);
+      for(let n=-1;n<5;n++) {
+        const y=((n*360+cameraY)%H+H)%H-35;
+        const wx=sx+22;
+        // Tenement window.
+        ctx.fillStyle="#11191e"; ctx.fillRect(wx,y,42,58);
+        ctx.fillStyle="#59666a"; ctx.fillRect(wx-4,y-4,50,5); ctx.fillRect(wx-4,y+58,50,5);
+        ctx.fillStyle="#283d48"; ctx.fillRect(wx+4,y+5,34,45);
+        ctx.fillStyle="rgba(226,190,112,.22)"; ctx.fillRect(wx+7,y+8,28,3);
+        ctx.fillStyle="#687276"; ctx.fillRect(wx+17,y,3,58);
+        // Air conditioner below the window.
+        const ay=y+68;
+        ctx.fillStyle="#596267"; ctx.fillRect(wx+4,ay,38,19);
+        ctx.fillStyle="#20272b"; ctx.fillRect(wx+8,ay+4,30,11);
+        ctx.fillStyle="#879094"; ctx.fillRect(wx+1,ay+19,44,4);
+      }
+      // Fire-escape rails and ladder, kept out of the playable center.
+      ctx.strokeStyle="#727b7d"; ctx.lineWidth=4;
+      const railX=sx+12;
+      const outerX=sx+sideWidth-7;
+      ctx.beginPath(); ctx.moveTo(railX,0); ctx.lineTo(railX,H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(outerX,0); ctx.lineTo(outerX,H); ctx.stroke();
+      ctx.lineWidth=3;
+      for(let y=0;y<H;y+=48) {
+        ctx.beginPath(); ctx.moveTo(railX,y); ctx.lineTo(outerX,y+22); ctx.stroke();
+      }
+      ctx.fillStyle="rgba(185,237,90,.16)";
+      ctx.fillRect(sx+sideWidth-3,0,3,H);
+    }
   }
 
   function drawPlatform(p) {
