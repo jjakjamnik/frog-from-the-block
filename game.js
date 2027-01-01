@@ -23,10 +23,12 @@
   for (const a of Object.values(frogAnimations)) { a.image=new Image(); a.image.src=a.src; }
 
   const wallImages = [
-    "assets/backgrounds/brick_wall_01_clean.jpeg",
-    "assets/backgrounds/brick_wall_02_graffiti.jpeg",
-    "assets/backgrounds/brick_wall_03_damaged.jpeg"
+    "assets/brick-wall.jpeg",
+    "assets/tag-wall.jpeg",
+    "assets/broke-wall.jpeg"
   ].map(src => { const img = new Image(); img.src = src; return img; });
+  const platformImage = new Image();
+  platformImage.src = "assets/platform.png";
 
   const keys = { left:false, right:false };
   const bestKey = "fftblock-best";
@@ -161,14 +163,18 @@
       for(let x=p.x+8;x<p.x+p.w-4;x+=15) { ctx.fillStyle="#69747a"; ctx.fillRect(x,y+7,9,7); }
       return;
     }
-    // Temporary code-drawn grate until the source platform is cut out cleanly.
-    ctx.fillStyle="#252a2d"; ctx.fillRect(p.x,y,p.w,p.h);
-    ctx.fillStyle="#9a7960"; ctx.fillRect(p.x,y,p.w,4);
-    ctx.fillStyle="#687176"; ctx.fillRect(p.x+2,y+5,p.w-4,2);
-    ctx.fillStyle="#3f484b";
-    for(let x=p.x+5;x<p.x+p.w-4;x+=10) ctx.fillRect(x,y+7,3,7);
-    ctx.fillStyle="#9b8067"; ctx.fillRect(p.x,y+ p.h-3,p.w,3);
-    ctx.fillStyle="#b7a18a"; ctx.fillRect(p.x+8,y+1,4,2); ctx.fillRect(p.x+p.w-12,y+1,4,2);
+    if(platformImage.complete && platformImage.naturalWidth) {
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(platformImage,p.x,y,p.w,p.h);
+    } else {
+      ctx.fillStyle="#252a2d"; ctx.fillRect(p.x,y,p.w,p.h);
+      ctx.fillStyle="#9a7960"; ctx.fillRect(p.x,y,p.w,4);
+      ctx.fillStyle="#687176"; ctx.fillRect(p.x+2,y+5,p.w-4,2);
+      ctx.fillStyle="#3f484b";
+      for(let x=p.x+5;x<p.x+p.w-4;x+=10) ctx.fillRect(x,y+7,3,7);
+      ctx.fillStyle="#9b8067"; ctx.fillRect(p.x,y+p.h-3,p.w,3);
+      ctx.fillStyle="#b7a18a"; ctx.fillRect(p.x+8,y+1,4,2); ctx.fillRect(p.x+p.w-12,y+1,4,2);
+    }
   }
 
   function drawFrogFallback(dx,dy,dw,dh) {
