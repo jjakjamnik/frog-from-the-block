@@ -10,6 +10,18 @@
   const scoreLabel = document.getElementById("score");
   const bestLabel = document.getElementById("best");
 
+  // Horizontal sprite sheets; every cell is 128x128.
+  const frogAnimations = {
+    idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5,loop:true},
+    run:{src:"assets/frog/frog-run.png",frames:8,fps:12,loop:true},
+    jump:{src:"assets/frog/frog-jump.png",frames:5,fps:10,loop:false},
+    fall:{src:"assets/frog/frog-fall.png",frames:3,fps:7,loop:true},
+    land:{src:"assets/frog/frog-land.png",frames:3,fps:12,loop:false},
+    bounce:{src:"assets/frog/frog-bounce.png",frames:3,fps:14,loop:false},
+    death:{src:"assets/frog/frog-death.png",frames:6,fps:9,loop:false}
+  };
+  for (const a of Object.values(frogAnimations)) { a.image=new Image(); a.image.src=a.src; }
+
   const wallImages = [
     "assets/backgrounds/brick_wall_01_clean.jpeg",
     "assets/backgrounds/brick_wall_02_graffiti.jpeg",
@@ -29,7 +41,7 @@
   const platformH = 17;
 
   function reset() {
-    player = { x:W/2-17, y:H-125, w:34, h:48, vx:0, vy:0, facing:1, grounded:false, squash:0 };
+    player = { x:W/2-17, y:H-125, w:34, h:48, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
     platforms = [{x:W/2-75,y:H-65,w:150,h:18,start:true}];
     let y = H-165;
     let lastX = W/2-75;
@@ -160,32 +172,18 @@
   }
 
   function drawFrog() {
-    const x=player.x, y=player.y-cameraY;
-    const cx=x+player.w/2;
-    ctx.save();
-    ctx.translate(cx,y+player.h/2);
-    ctx.scale(player.facing,1);
-    const squash=player.squash?1-player.squash*1.5:1;
-    ctx.scale(1/squash,squash);
-    // Sneakers
-    ctx.fillStyle="#eee9dc"; ctx.fillRect(-16,15,14,8); ctx.fillRect(3,15,15,8);
-    ctx.fillStyle="#c94c3e"; ctx.fillRect(-16,20,14,3); ctx.fillRect(3,20,15,3);
-    // Baggy jeans
-    ctx.fillStyle="#263c67"; ctx.fillRect(-13,2,12,17); ctx.fillRect(2,2,12,17);
-    ctx.fillStyle="#45628b"; ctx.fillRect(-11,5,3,10); ctx.fillRect(5,5,3,10);
-    // Hoodie torso and arms
-    ctx.fillStyle="#b9ed5a"; ctx.fillRect(-15,-17,30,23);
-    ctx.fillStyle="#7ea83c"; ctx.fillRect(-15,-5,30,4);
-    ctx.fillStyle="#d1f58a"; ctx.fillRect(-10,-13,20,10);
-    ctx.fillStyle="#a4d64d"; ctx.fillRect(-20,-14,7,17); ctx.fillRect(13,-14,7,17);
-    // Frog head, eyes and shades
-    ctx.fillStyle="#70b83d"; ctx.fillRect(-17,-34,34,22);
-    ctx.fillRect(-14,-39,10,9); ctx.fillRect(4,-39,10,9);
-    ctx.fillStyle="#b9ed5a"; ctx.fillRect(-11,-37,5,5); ctx.fillRect(7,-37,5,5);
-    ctx.fillStyle="#17191d"; ctx.fillRect(-13,-31,12,7); ctx.fillRect(1,-31,12,7); ctx.fillRect(-2,-29,4,3);
-    ctx.fillStyle="#24451f"; ctx.fillRect(-4,-18,8,2);
-    // Hoodie drawstrings
-    ctx.fillStyle="#f1e7d2"; ctx.fillRect(-5,-10,2,8); ctx.fillRect(3,-10,2,8);
+    const animation=frogAnimations[player.anim]||frogAnimations.idle;
+    const image=animation.image;
+    if(!image.complete||!image.naturalWidth) return;
+    const cell=128, count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
+    const n=Math.floor(player.animTime*animation.fps);
+    const frame=animation.loop?n%count:Math.min(count-1,n);
+    const dw=64, dh=64, dx=player.x+player.w/2-dw/2, dy=player.y-cameraY+player.h-dh;
+    ctx.save(); ctx.imageSmoothingEnabled=false;
+    if(player.facing<0) {
+      ctx.translate(dx+dw,0); ctx.scale(-1,1);
+      ctx.drawImage(image,frame*cell,0,cell,cell,0,dy,dw,dh);
+    } else ctx.drawImage(image,frame*cell,0,cell,cell,dx,dy,dw,dh);
     ctx.restore();
   }
 
