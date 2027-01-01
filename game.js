@@ -48,15 +48,18 @@
   }
 
   function reset() {
-    player = { x:W/2-51, y:H-375, w:102, h:144, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
-    platforms = [{x:0,y:H-195,w:W,h:27,start:true}];
-    let y = H-330;
-    let lastX = W/2-112.5;
+    const startPlatformY = H-29; // collision surface is 21px above p.y: 50px from the bottom
+    const startPlatform = makePlatform(W/2-platformW/2, startPlatformY);
+    startPlatform.w = platformW;
+    player = { x:startPlatform.x+startPlatform.w/2-51, y:startPlatformY-21-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
+    platforms = [startPlatform];
+    let y = startPlatformY-140;
+    let lastX = startPlatform.x;
     while (y > -H*2) {
       const next = makePlatform(lastX + random(-230,230), y);
       platforms.push(next);
       lastX=next.x;
-      y-=random(176,232);
+      y-=140;
     }
     cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
     updateHud();
@@ -148,7 +151,7 @@
     let topMost=Math.min(...platforms.map(p=>p.y));
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
-      topMost-=random(176,232);
+      topMost-=140;
       platforms.push(makePlatform(last.x+random(-230,230),topMost));
     }
     platforms=platforms.filter(p=>p.y-cameraY<H+100);
