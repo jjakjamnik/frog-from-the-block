@@ -40,7 +40,12 @@
   const jumpPower = 660;
   const moveSpeed = 285;
   const platformW = 150;
+  const widePlatformW = 290;
   const platformH = 17;
+  function makePlatform(x,y) {
+    const w = Math.random() < 0.24 ? widePlatformW : platformW;
+    return {x:clamp(x,8,W-w-8),y,w,h:platformH};
+  }
 
   function reset() {
     player = { x:W/2-17, y:H-125, w:34, h:48, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
@@ -48,9 +53,9 @@
     let y = H-165;
     let lastX = W/2-75;
     while (y > -H*2) {
-      const x = clamp(lastX + random(-155,155), 8, W-platformW-8);
-      platforms.push({x,y,w:platformW,h:platformH});
-      lastX=x;
+      const next = makePlatform(lastX + random(-155,155), y);
+      platforms.push(next);
+      lastX=next.x;
       y-=random(88,116);
     }
     cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
@@ -107,7 +112,8 @@
 
     if(player.vy>0) {
       for(const p of platforms) {
-        const surfaceY=p.y+(p.start?0:p.h);
+        // The visible top edge is at p.y; p.h is only the platform collider thickness.
+        const surfaceY=p.y;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
@@ -138,9 +144,8 @@
     let topMost=Math.min(...platforms.map(p=>p.y));
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
-      const x=clamp(last.x+random(-155,155),8,W-platformW-8);
       topMost-=random(88,116);
-      platforms.push({x,y:topMost,w:platformW,h:platformH});
+      platforms.push(makePlatform(last.x+random(-155,155),topMost));
     }
     platforms=platforms.filter(p=>p.y-cameraY<H+100);
     updateHud();
@@ -181,7 +186,7 @@
     }
     // Preserve the imported 4:3 fire-escape artwork instead of squeezing it into a thin strip.
     if(platformImage.complete && platformImage.naturalWidth && platformImage.naturalHeight) {
-      const drawH=p.w*platformImage.naturalHeight/platformImage.naturalWidth;
+      const drawH=platformW*platformImage.naturalHeight/platformImage.naturalWidth;
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(platformImage,p.x,y+p.h-drawH,p.w,drawH);
     } else {
