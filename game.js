@@ -220,12 +220,10 @@
         ctx.drawImage(image,frame*cell,0,cell,cell,dx,dy,dw,dh);
       }
       ctx.restore();
+    } else {
+      // Use the emergency pixel frog only while the real sheet is unavailable.
+      drawFrogFallback(dx,dy,dw,dh);
     }
-
-    // Draw the visible frog over the imported frame as a safety layer.
-    // This guarantees a character is always present even if a sheet has
-    // unexpected transparent padding or an incorrect frame layout.
-    drawFrogFallback(dx,dy,dw,dh);
   }
 
   function draw() {
