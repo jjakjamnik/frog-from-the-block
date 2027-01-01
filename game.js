@@ -87,6 +87,11 @@
     requestAnimationFrame(loop);
   }
 
+  function setAnimation(name, lock=0) {
+    if(player.anim!==name) { player.anim=name; player.animTime=0; }
+    player.animLock=Math.max(player.animLock||0,lock);
+  }
+
   function update(dt) {
     const oldBottom=player.y+player.h;
     const direction=(keys.right?1:0)-(keys.left?1:0);
@@ -105,13 +110,23 @@
         const newBottom=player.y+player.h;
         if(oldBottom<=p.y+8 && newBottom>=p.y && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=p.y-player.h; player.vy=0; player.grounded=true; player.squash=.16;
+          setAnimation("land",.20);
           break;
         }
       }
     }
-    if(jumpQueued && player.grounded) { player.vy=-jumpPower; player.grounded=false; player.squash=.08; }
+    if(jumpQueued && player.grounded) {
+      player.vy=-jumpPower; player.grounded=false; player.squash=.08;
+      setAnimation("jump",.42);
+    }
     jumpQueued=false;
     player.squash=Math.max(0,player.squash-dt);
+    player.animTime+=dt;
+    player.animLock=Math.max(0,(player.animLock||0)-dt);
+    if(player.animLock<=0) {
+      if(!player.grounded) setAnimation(player.vy < -90 ? "jump" : "fall");
+      else setAnimation(Math.abs(player.vx)>35 ? "run" : "idle");
+    }
     const targetCamera=player.y-H*0.43;
     if(targetCamera<cameraY) cameraY+=(targetCamera-cameraY)*Math.min(1,dt*7);
 
@@ -163,17 +178,19 @@
       for(let x=p.x+8;x<p.x+p.w-4;x+=15) { ctx.fillStyle="#69747a"; ctx.fillRect(x,y+7,9,7); }
       return;
     }
-    if(platformImage.complete && platformImage.naturalWidth) {
+    // Preserve the imported 4:3 fire-escape artwork instead of squeezing it into a thin strip.
+    if(platformImage.complete && platformImage.naturalWidth && platformImage.naturalHeight) {
+      const drawH=p.w*platformImage.naturalHeight/platformImage.naturalWidth;
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(platformImage,p.x,y,p.w,p.h);
+      ctx.drawImage(platformImage,p.x,y+p.h-drawH,p.w,drawH);
     } else {
       ctx.fillStyle="#252a2d"; ctx.fillRect(p.x,y,p.w,p.h);
-      ctx.fillStyle="#9a7960"; ctx.fillRect(p.x,y,p.w,4);
-      ctx.fillStyle="#687176"; ctx.fillRect(p.x+2,y+5,p.w-4,2);
-      ctx.fillStyle="#3f484b";
-      for(let x=p.x+5;x<p.x+p.w-4;x+=10) ctx.fillRect(x,y+7,3,7);
-      ctx.fillStyle="#9b8067"; ctx.fillRect(p.x,y+p.h-3,p.w,3);
-      ctx.fillStyle="#b7a18a"; ctx.fillRect(p.x+8,y+1,4,2); ctx.fillRect(p.x+p.w-12,y+1,4,2);
+      ctx.fillStyle="#a7b0b3"; ctx.fillRect(p.x,y,p.w,4);
+      ctx.fillStyle="#4a555a"; ctx.fillRect(p.x+2,y+5,p.w-4,3);
+      ctx.fillStyle="#252d32";
+      for(let x=p.x+5;x<p.x+p.w-4;x+=10) ctx.fillRect(x,y+8,3,6);
+      ctx.fillStyle="#a7b0b3"; ctx.fillRect(p.x,y+p.h-2,p.w,2);
+      ctx.fillStyle="#d0d5d4"; ctx.fillRect(p.x+7,y+1,4,2); ctx.fillRect(p.x+p.w-11,y+1,4,2);
     }
   }
 
