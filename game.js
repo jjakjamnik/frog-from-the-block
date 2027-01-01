@@ -38,9 +38,9 @@
   let player, platforms, cameraY, highestY, score, running, lastTime, elapsed, jumpQueued;
   const gravity = 1450;
   const jumpPower = 660;
-  const moveSpeed = 285;
-  const platformW = 450;
-  const widePlatformW = 870;
+  const moveSpeed = 420;
+  const platformW = 225;
+  const widePlatformW = 435;
   const platformH = 17;
   function makePlatform(x,y) {
     const w = Math.random() < 0.24 ? widePlatformW : platformW;
@@ -49,14 +49,14 @@
 
   function reset() {
     player = { x:W/2-51, y:H-375, w:102, h:144, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
-    platforms = [{x:W/2-225,y:H-195,w:450,h:54,start:true}];
-    let y = H-495;
-    let lastX = W/2-225;
+    platforms = [{x:W/2-112.5,y:H-195,w:225,h:27,start:true}];
+    let y = H-330;
+    let lastX = W/2-112.5;
     while (y > -H*2) {
-      const next = makePlatform(lastX + random(-465,465), y);
+      const next = makePlatform(lastX + random(-230,230), y);
       platforms.push(next);
       lastX=next.x;
-      y-=random(264,348);
+      y-=random(176,232);
     }
     cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
     updateHud();
@@ -113,7 +113,7 @@
     if(player.vy>0) {
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
-        const surfaceY=p.y-42;
+        const surfaceY=p.y-21;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
@@ -144,8 +144,8 @@
     let topMost=Math.min(...platforms.map(p=>p.y));
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
-      topMost-=random(88,116);
-      platforms.push(makePlatform(last.x+random(-465,465),topMost));
+      topMost-=random(176,232);
+      platforms.push(makePlatform(last.x+random(-230,230),topMost));
     }
     platforms=platforms.filter(p=>p.y-cameraY<H+100);
     updateHud();
