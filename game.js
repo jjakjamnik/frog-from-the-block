@@ -10,7 +10,7 @@
   const scoreLabel = document.getElementById("score");
   const bestLabel = document.getElementById("best");
 
-  // Horizontal sprite sheets; every cell is 128x128.
+  // Horizontal sprite sheets; each frame is square and its size equals the sheet height.
   const frogAnimations = {
     idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5,loop:true},
     run:{src:"assets/frog/frog-run.png",frames:8,fps:12,loop:true},
@@ -192,11 +192,11 @@
     const animation=frogAnimations[player.anim]||frogAnimations.idle;
     const image=animation.image;
     const dw=64, dh=64, dx=player.x+player.w/2-dw/2, dy=player.y-cameraY+player.h-dh;
-    if(!image.complete||!image.naturalWidth||image.naturalWidth<128||image.naturalHeight<128) {
+    if(!image.complete||!image.naturalWidth||!image.naturalHeight||image.naturalWidth<image.naturalHeight) {
       drawFrogFallback(dx,dy,dw,dh);
       return;
     }
-    const cell=128, count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
+    const cell=image.naturalHeight, count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
     const n=Math.floor(player.animTime*animation.fps);
     const frame=animation.loop?n%count:Math.min(count-1,n);
     ctx.save(); ctx.imageSmoothingEnabled=false;
