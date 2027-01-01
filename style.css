@@ -14,8 +14,8 @@ body { width:100vw; height:100dvh; min-height:100svh; display:block; padding:0; 
 .stats div { display:grid; gap:2px; }
 .stats small { color:#a5a1a0; font: bold 9px Arial,sans-serif; letter-spacing:1px; }
 .stats strong { font:bold 17px Arial,sans-serif; color:#fff; font-variant-numeric:tabular-nums; }
-#stage { position:relative; width:100%; height:100%; aspect-ratio:auto; overflow:hidden; border:0; background:#28252a; }
-canvas { display:block; width:100%; height:100%; image-rendering:auto; }
+#stage { position:relative; width:100%; height:100%; overflow:hidden; display:flex; align-items:center; justify-content:center; border:0; background:#101117; }
+canvas { display:block; width:min(100vw, 66.6667dvh); height:min(100dvh, 150vw); aspect-ratio:2/3; flex:0 0 auto; image-rendering:auto; }
 .overlay { position:absolute; inset:0; display:grid; place-items:center; padding:20px; background:rgba(9,10,15,.72); }
 .overlay.hidden { display:none; }
 .panel { width:min(100%,400px); padding:clamp(20px,4vh,36px) 20px; text-align:center; background:rgba(24,25,32,.96); border:3px solid #b9ed5a; box-shadow:8px 8px 0 #090a0d; }
@@ -28,7 +28,7 @@ button { border:0; cursor:pointer; font-weight:900; }
 .panel small { display:block; color:#99949a; font:10px Arial,sans-serif; line-height:1.6; }
 footer { display:none; flex:0 0 auto; padding:8px 4px; color:#77747c; text-align:center; font:bold 9px Arial,sans-serif; letter-spacing:2px; }
 footer span { color:#b9ed5a; }
-#touch-controls { position:absolute; inset:auto 0 12px; display:none; justify-content:space-between; align-items:end; padding:0 12px; pointer-events:none; }
+#touch-controls { position:absolute; width:min(100vw, 66.6667dvh); height:min(100dvh, 150vw); left:50%; transform:translateX(-50%); inset:auto auto 12px; display:none; justify-content:space-between; align-items:end; padding:0 12px; pointer-events:none; }
 #touch-controls button { pointer-events:auto; width:clamp(54px,9vw,76px); height:clamp(54px,9vw,76px); border:2px solid rgba(255,255,255,.55); border-radius:50%; color:#fff; background:rgba(20,22,28,.58); font-size:19px; touch-action:none; }
 #touch-controls #jump { width:clamp(68px,11vw,90px); height:clamp(68px,11vw,90px); border-radius:18px; color:#18200d; background:rgba(185,237,90,.9); font-size:14px; }
 @media (pointer:coarse) { #touch-controls { display:flex; } }
