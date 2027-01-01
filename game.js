@@ -49,9 +49,8 @@
 
   function reset() {
     const startPlatformY = H-29; // collision surface is 21px above p.y: 50px from the bottom
-    const startPlatform = makePlatform(W/2-platformW/2, startPlatformY);
-    startPlatform.w = platformW;
-    player = { x:startPlatform.x+startPlatform.w/2-51, y:startPlatformY-45-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
+    const startPlatform = {x:0,y:startPlatformY,w:W,h:27,start:true};
+    player = { x:W/2-51, y:startPlatformY-45-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
     platforms = [startPlatform];
     let y = startPlatformY-420;
     let lastX = startPlatform.x;
@@ -102,6 +101,7 @@
 
   function update(dt) {
     const oldBottom=player.y+player.h;
+    const wasGrounded=player.grounded;
     const direction=(keys.right?1:0)-(keys.left?1:0);
     if(direction) { player.vx=direction*moveSpeed; player.facing=direction; }
     else player.vx*=Math.pow(.001,dt);
@@ -114,7 +114,6 @@
     player.grounded=false;
 
     if(player.vy>0) {
-      const wasGrounded=player.grounded;
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
         const surfaceY=p.y-45;
