@@ -39,7 +39,7 @@
   const gravity = 1450;
   const jumpPower = 660;
   const moveSpeed = 285;
-  const platformW = 116;
+  const platformW = 150;
   const platformH = 17;
 
   function reset() {
@@ -48,7 +48,7 @@
     let y = H-165;
     let lastX = W/2-75;
     while (y > -H*2) {
-      const x = clamp(lastX + random(-145,145), 12, W-platformW-12);
+      const x = clamp(lastX + random(-155,155), 8, W-platformW-8);
       platforms.push({x,y,w:platformW,h:platformH});
       lastX=x;
       y-=random(88,116);
@@ -107,9 +107,10 @@
 
     if(player.vy>0) {
       for(const p of platforms) {
+        const surfaceY=p.y+(p.start?0:p.h);
         const newBottom=player.y+player.h;
-        if(oldBottom<=p.y+8 && newBottom>=p.y && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
-          player.y=p.y-player.h; player.vy=0; player.grounded=true; player.squash=.16;
+        if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
+          player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
           setAnimation("land",.20);
           break;
         }
@@ -137,7 +138,7 @@
     let topMost=Math.min(...platforms.map(p=>p.y));
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
-      const x=clamp(last.x+random(-165,165),8,W-platformW-8);
+      const x=clamp(last.x+random(-155,155),8,W-platformW-8);
       topMost-=random(88,116);
       platforms.push({x,y:topMost,w:platformW,h:platformH});
     }
@@ -170,7 +171,7 @@
 
   function drawPlatform(p) {
     const y=p.y-cameraY;
-    if(y<-40||y>H+30) return;
+    if(y<-130||y>H+30) return;
     if(p.start) {
       ctx.fillStyle="#3b4146"; ctx.fillRect(p.x,y,p.w,p.h);
       ctx.fillStyle="#b9ed5a"; ctx.fillRect(p.x,y,p.w,5);
