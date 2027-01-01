@@ -48,9 +48,9 @@
   }
 
   function reset() {
-    const startPlatformY = H-29; // collision surface is 21px above p.y: 50px from the bottom
+    const startPlatformY = H-29; // frog stands 56px above the platform reference
     const startPlatform = {x:0,y:startPlatformY,w:W,h:27,start:true};
-    player = { x:W/2-51, y:startPlatformY-50-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
+    player = { x:W/2-51, y:startPlatformY-56-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
     platforms = [startPlatform];
     let y = startPlatformY-280;
     let lastX = startPlatform.x;
@@ -116,7 +116,7 @@
     if(player.vy>0) {
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
-        const surfaceY=p.y-50;
+        const surfaceY=p.y-56;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true;
