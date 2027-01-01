@@ -189,22 +189,37 @@
   }
 
   function drawFrog() {
+    // Guaranteed visible player while the imported sprite sheets are being checked.
+    // Keep the imported animation renderer available, but never let a bad crop
+    // or a transparent frame make the player disappear.
     const animation=frogAnimations[player.anim]||frogAnimations.idle;
     const image=animation.image;
-    const dw=64, dh=64, dx=player.x+player.w/2-dw/2, dy=player.y-cameraY+player.h-dh;
-    if(!image.complete||!image.naturalWidth||!image.naturalHeight||image.naturalWidth<image.naturalHeight) {
-      drawFrogFallback(dx,dy,dw,dh);
-      return;
+    const dw=72, dh=72;
+    const dx=player.x+player.w/2-dw/2;
+    const dy=player.y-cameraY+player.h-dh;
+
+    if(image.complete && image.naturalWidth && image.naturalHeight &&
+       image.naturalWidth>=image.naturalHeight) {
+      const cell=image.naturalHeight;
+      const count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
+      const n=Math.floor(player.animTime*animation.fps);
+      const frame=animation.loop?n%count:Math.min(count-1,n);
+      ctx.save();
+      ctx.imageSmoothingEnabled=false;
+      if(player.facing<0) {
+        ctx.translate(dx+dw,0);
+        ctx.scale(-1,1);
+        ctx.drawImage(image,frame*cell,0,cell,cell,0,dy,dw,dh);
+      } else {
+        ctx.drawImage(image,frame*cell,0,cell,cell,dx,dy,dw,dh);
+      }
+      ctx.restore();
     }
-    const cell=image.naturalHeight, count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
-    const n=Math.floor(player.animTime*animation.fps);
-    const frame=animation.loop?n%count:Math.min(count-1,n);
-    ctx.save(); ctx.imageSmoothingEnabled=false;
-    if(player.facing<0) {
-      ctx.translate(dx+dw,0); ctx.scale(-1,1);
-      ctx.drawImage(image,frame*cell,0,cell,cell,0,dy,dw,dh);
-    } else ctx.drawImage(image,frame*cell,0,cell,cell,dx,dy,dw,dh);
-    ctx.restore();
+
+    // Draw the visible frog over the imported frame as a safety layer.
+    // This guarantees a character is always present even if a sheet has
+    // unexpected transparent padding or an incorrect frame layout.
+    drawFrogFallback(dx,dy,dw,dh);
   }
 
   function draw() {
