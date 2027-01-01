@@ -113,7 +113,7 @@
     if(player.vy>0) {
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
-        const surfaceY=p.y;
+        const surfaceY=p.y-14;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
