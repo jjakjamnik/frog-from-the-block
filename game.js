@@ -12,13 +12,13 @@
 
   // Horizontal sprite sheets; each frame is square and its size equals the sheet height.
   const frogAnimations = {
-    idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5,loop:true},
-    run:{src:"assets/frog/frog-run.png",frames:8,fps:12,loop:true},
-    jump:{src:"assets/frog/frog-jump.png",frames:5,fps:10,loop:false},
-    fall:{src:"assets/frog/frog-fall.png",frames:3,fps:7,loop:true},
-    land:{src:"assets/frog/frog-land.png",frames:3,fps:12,loop:false},
-    bounce:{src:"assets/frog/frog-bounce.png",frames:3,fps:14,loop:false},
-    death:{src:"assets/frog/frog-death.png",frames:6,fps:9,loop:false}
+    idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5.4,loop:true},
+    run:{src:"assets/frog/frog-run.png",frames:8,fps:12.9,loop:true},
+    jump:{src:"assets/frog/frog-jump.png",frames:5,fps:10.8,loop:false},
+    fall:{src:"assets/frog/frog-fall.png",frames:3,fps:7.6,loop:true},
+    land:{src:"assets/frog/frog-land.png",frames:3,fps:12.9,loop:false},
+    bounce:{src:"assets/frog/frog-bounce.png",frames:3,fps:15.1,loop:false},
+    death:{src:"assets/frog/frog-death.png",frames:6,fps:9.7,loop:false}
   };
   for (const a of Object.values(frogAnimations)) { a.image=new Image(); a.image.src=a.src; }
 
@@ -39,8 +39,8 @@
   const gravity = 1450;
   const jumpPower = 660;
   const moveSpeed = 285;
-  const platformW = 150;
-  const widePlatformW = 290;
+  const platformW = 450;
+  const widePlatformW = 870;
   const platformH = 17;
   function makePlatform(x,y) {
     const w = Math.random() < 0.24 ? widePlatformW : platformW;
@@ -48,15 +48,15 @@
   }
 
   function reset() {
-    player = { x:W/2-17, y:H-125, w:34, h:48, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
-    platforms = [{x:W/2-75,y:H-65,w:150,h:18,start:true}];
-    let y = H-165;
-    let lastX = W/2-75;
+    player = { x:W/2-51, y:H-375, w:102, h:144, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
+    platforms = [{x:W/2-225,y:H-195,w:450,h:54,start:true}];
+    let y = H-495;
+    let lastX = W/2-225;
     while (y > -H*2) {
-      const next = makePlatform(lastX + random(-155,155), y);
+      const next = makePlatform(lastX + random(-465,465), y);
       platforms.push(next);
       lastX=next.x;
-      y-=random(88,116);
+      y-=random(264,348);
     }
     cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
     updateHud();
@@ -113,7 +113,7 @@
     if(player.vy>0) {
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
-        const surfaceY=p.y-14;
+        const surfaceY=p.y-42;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
@@ -145,7 +145,7 @@
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
       topMost-=random(88,116);
-      platforms.push(makePlatform(last.x+random(-155,155),topMost));
+      platforms.push(makePlatform(last.x+random(-465,465),topMost));
     }
     platforms=platforms.filter(p=>p.y-cameraY<H+100);
     updateHud();
@@ -186,7 +186,7 @@
     }
     // Preserve the imported 4:3 fire-escape artwork instead of squeezing it into a thin strip.
     if(platformImage.complete && platformImage.naturalWidth && platformImage.naturalHeight) {
-      const drawH=platformW*platformImage.naturalHeight/platformImage.naturalWidth;
+      const drawH=p.w*platformImage.naturalHeight/platformImage.naturalWidth;
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(platformImage,p.x,y+p.h-drawH,p.w,drawH);
     } else {
@@ -223,7 +223,7 @@
     // or a transparent frame make the player disappear.
     const animation=frogAnimations[player.anim]||frogAnimations.idle;
     const image=animation.image;
-    const dw=72, dh=72;
+    const dw=216, dh=216;
     const dx=player.x+player.w/2-dw/2;
     const dy=player.y-cameraY+player.h-dh;
 
@@ -253,8 +253,8 @@
     drawBackground();
     for(const p of platforms) drawPlatform(p);
     drawFrog();
-    ctx.fillStyle="rgba(12,13,18,.72)"; ctx.fillRect(12,12,92,29);
-    ctx.fillStyle="#b9ed5a"; ctx.font="bold 13px Arial"; ctx.fillText("↑ CLIMB UP",22,31);
+    ctx.fillStyle="rgba(12,13,18,.72)"; ctx.fillRect(24,24,184,58);
+    ctx.fillStyle="#b9ed5a"; ctx.font="bold 26px Arial"; ctx.fillText("↑ CLIMB UP",44,62);
   }
 
   function setKey(code,down) {
