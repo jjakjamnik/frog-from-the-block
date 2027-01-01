@@ -21,7 +21,7 @@
   let best = Number(localStorage.getItem(bestKey) || 0);
   bestLabel.textContent = best;
 
-  let player, platforms, cameraY, highestY, score, running, lastTime, elapsed;
+  let player, platforms, cameraY, highestY, score, running, lastTime, elapsed, jumpQueued;
   const gravity = 1450;
   const jumpPower = 660;
   const moveSpeed = 285;
@@ -39,7 +39,7 @@
       lastX=x;
       y-=random(88,116);
     }
-    cameraY=0; highestY=0; score=0; elapsed=0;
+    cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
     updateHud();
   }
 
@@ -90,12 +90,12 @@
       for(const p of platforms) {
         const newBottom=player.y+player.h;
         if(oldBottom<=p.y+8 && newBottom>=p.y && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
-          player.y=p.y-player.h; player.vy=-jumpPower; player.grounded=true; player.squash=.16;
+          player.y=p.y-player.h; player.vy=0; player.grounded=true; player.squash=.16;
           break;
         }
       }
     }
-    player.squash=Math.max(0,player.squash-dt);
+    if(jumpQueued && player.grounded) { player.vy=-jumpPower; player.grounded=false; player.squash=.08; }\n    jumpQueued=false;\n    player.squash=Math.max(0,player.squash-dt);
     const targetCamera=player.y-H*0.43;
     if(targetCamera<cameraY) cameraY+=(targetCamera-cameraY)*Math.min(1,dt*7);
 
@@ -198,7 +198,7 @@
   function setKey(code,down) {
     if(["ArrowLeft","KeyA"].includes(code)) keys.left=down;
     if(["ArrowRight","KeyD"].includes(code)) keys.right=down;
-    if(["Space","ArrowUp","KeyW"].includes(code) && down && !running) begin();
+    if(["Space","ArrowUp","KeyW"].includes(code) && down) { if(!running) begin(); else jumpQueued=true; }
   }
   window.addEventListener("keydown",e=>{
     if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code)) e.preventDefault();
@@ -212,7 +212,7 @@
   }
   bindHold("left","left"); bindHold("right","right");
   const jumpButton=document.getElementById("jump");
-  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault(); if(!running) begin();});
+  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault(); if(!running) begin(); else jumpQueued=true;});
   startButton.addEventListener("click",begin);
   reset(); draw();
 })();
