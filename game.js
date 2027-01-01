@@ -13,7 +13,7 @@
   // Horizontal sprite sheets; each frame is square and its size equals the sheet height.
   const frogAnimations = {
     idle:{src:"assets/frog/frog-idle.png",frames:4,fps:5.4,loop:true},
-    run:{src:"assets/frog/frog-run.png",frames:8,fps:12.9,loop:true},
+    run:{src:"assets/frog/frog-run.png",frames:8,fps:15.5,loop:true},
     jump:{src:"assets/frog/frog-jump.png",frames:5,fps:10.8,loop:false},
     fall:{src:"assets/frog/frog-fall.png",frames:3,fps:7.6,loop:true},
     land:{src:"assets/frog/frog-land.png",frames:3,fps:12.9,loop:false},
@@ -38,7 +38,7 @@
   let player, platforms, cameraY, highestY, score, running, lastTime, elapsed, jumpQueued;
   const gravity = 1450;
   const jumpPower = 660;
-  const moveSpeed = 420;
+  const moveSpeed = 500;
   const platformW = 225;
   const widePlatformW = 435;
   const platformH = 17;
@@ -49,7 +49,7 @@
 
   function reset() {
     player = { x:W/2-51, y:H-375, w:102, h:144, vx:0, vy:0, facing:1, grounded:false, squash:0, anim:"idle", animTime:0, animLock:0 };
-    platforms = [{x:W/2-112.5,y:H-195,w:225,h:27,start:true}];
+    platforms = [{x:0,y:H-195,w:W,h:27,start:true}];
     let y = H-330;
     let lastX = W/2-112.5;
     while (y > -H*2) {
@@ -186,7 +186,7 @@
     }
     // Preserve the imported 4:3 fire-escape artwork instead of squeezing it into a thin strip.
     if(platformImage.complete && platformImage.naturalWidth && platformImage.naturalHeight) {
-      const drawH=p.w*platformImage.naturalHeight/platformImage.naturalWidth;
+      const drawH=platformW*platformImage.naturalHeight/platformImage.naturalWidth;
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(platformImage,p.x,y+p.h-drawH,p.w,drawH);
     } else {
