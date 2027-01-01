@@ -111,13 +111,17 @@
     player.grounded=false;
 
     if(player.vy>0) {
+      const wasGrounded=player.grounded;
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
         const surfaceY=p.y-21;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
-          player.y=surfaceY-player.h; player.vy=0; player.grounded=true; player.squash=.16;
-          setAnimation("land",.20);
+          player.y=surfaceY-player.h; player.vy=0; player.grounded=true;
+          if(!wasGrounded) {
+            player.squash=.16;
+            setAnimation("land",.20);
+          }
           break;
         }
       }
@@ -177,13 +181,6 @@
   function drawPlatform(p) {
     const y=p.y-cameraY;
     if(y<-130||y>H+30) return;
-    if(p.start) {
-      ctx.fillStyle="#3b4146"; ctx.fillRect(p.x,y,p.w,p.h);
-      ctx.fillStyle="#b9ed5a"; ctx.fillRect(p.x,y,p.w,5);
-      ctx.fillStyle="#17191d"; ctx.fillRect(p.x,y+6,p.w,p.h-6);
-      for(let x=p.x+8;x<p.x+p.w-4;x+=15) { ctx.fillStyle="#69747a"; ctx.fillRect(x,y+7,9,7); }
-      return;
-    }
     // Preserve the imported 4:3 fire-escape artwork instead of squeezing it into a thin strip.
     if(platformImage.complete && platformImage.naturalWidth && platformImage.naturalHeight) {
       const drawH=platformW*platformImage.naturalHeight/platformImage.naturalWidth;
