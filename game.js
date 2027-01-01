@@ -22,11 +22,9 @@
   };
   for (const a of Object.values(frogAnimations)) { a.image=new Image(); a.image.src=a.src; }
 
-  const wallImages = [
-    "assets/brick-wall.jpeg",
-    "assets/tag-wall.jpeg",
-    "assets/broke-wall.jpeg"
-  ].map(src => { const img = new Image(); img.src = src; return img; });
+  // One permanent brick texture for the whole climb.
+  const wallImage = new Image();
+  wallImage.src = "assets/brick-wall.jpeg";
   const platformImage = new Image();
   platformImage.src = "assets/platform.png";
 
