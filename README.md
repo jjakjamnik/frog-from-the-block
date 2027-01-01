@@ -2,18 +2,30 @@
 
 Retro 90s hip-hop vertical platformer inspired by classic arcade climbing games.
 
-## Project structure
+## First playable prototype
 
-- `assets/frog/` — approved frog sprite animations
-- `assets/backgrounds/` — skyline and parallax backgrounds
-- `assets/platforms/` — modular landing platforms
-- `assets/obstacles/` — gameplay obstacles
-- `assets/decorations/` — urban environment props
-- `assets/ui/` — interface graphics
-- `assets/music/` — music and sound effects
-- `src/` — game logic modules
-- `data/` — level and configuration data
+The first mechanics-focused build is now in place:
+- horizontal movement with keyboard and touch buttons
+- gravity and automatic jump after landing on a platform
+- one-way platform collision (land from above)
+- vertical camera follow
+- endless platform generation
+- height, score and saved personal best
+- fall detection and restart screen
 
-## Current stage
+## Controls
 
-Preparing modular art assets, then building the first playable vertical test level. The first version will focus on movement, jumping, landing, camera scrolling and scoring.
+- **A / D** or **← / →** — move left and right
+- **Space / W / ↑** — start the run
+- On touch screens use the left, right and JUMP buttons.
+
+## Current assets
+
+- `assets/backgrounds/` — three brick wall textures, including graffiti and damaged variants
+- `assets/platforms/platform_fire_escape_grate.png` — reference art for the fire-escape platform
+
+The platform is currently drawn with simple code shapes because the supplied platform image still has a solid beige background and is not yet a clean transparent game sprite. The frog is also a temporary in-code placeholder until the approved animation sheets are added to `assets/frog/`.
+
+## Next step
+
+Replace the temporary frog with the approved sprite animations and prepare a clean transparent platform sprite. The mechanics should be tested before adding menus, obstacles, collectibles or extra visual effects.
