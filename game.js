@@ -171,14 +171,34 @@
     ctx.fillStyle="#b7a18a"; ctx.fillRect(p.x+8,y+1,4,2); ctx.fillRect(p.x+p.w-12,y+1,4,2);
   }
 
+  function drawFrogFallback(dx,dy,dw,dh) {
+    // Always show a temporary pixel-art frog while the large PNG sheets load,
+    // or if a sheet fails to load. This prevents an invisible player at startup.
+    ctx.save();
+    if(player.facing<0) { ctx.translate(dx+dw,0); ctx.scale(-1,1); dx=0; }
+    const px=dw/16, py=dh/16;
+    const r=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(dx+x*px,dy+y*py,w*px,h*py);};
+    r(4,1,3,2,"#a8ef45"); r(9,1,3,2,"#a8ef45");
+    r(3,3,10,5,"#78c934"); r(2,5,12,4,"#78c934");
+    r(4,3,3,2,"#f4f1d8"); r(9,3,3,2,"#f4f1d8");
+    r(4,4,3,1,"#171923"); r(9,4,3,1,"#171923");
+    r(5,7,6,1,"#26352a");
+    r(3,8,10,5,"#8d5bc7"); r(2,9,3,4,"#78c934"); r(11,9,3,4,"#78c934");
+    r(4,12,8,3,"#315b9b"); r(3,14,5,1,"#e8e8df"); r(9,14,5,1,"#e8e8df");
+    ctx.restore();
+  }
+
   function drawFrog() {
     const animation=frogAnimations[player.anim]||frogAnimations.idle;
     const image=animation.image;
-    if(!image.complete||!image.naturalWidth) return;
+    const dw=64, dh=64, dx=player.x+player.w/2-dw/2, dy=player.y-cameraY+player.h-dh;
+    if(!image.complete||!image.naturalWidth||image.naturalWidth<128||image.naturalHeight<128) {
+      drawFrogFallback(dx,dy,dw,dh);
+      return;
+    }
     const cell=128, count=Math.min(animation.frames,Math.max(1,Math.floor(image.naturalWidth/cell)));
     const n=Math.floor(player.animTime*animation.fps);
     const frame=animation.loop?n%count:Math.min(count-1,n);
-    const dw=64, dh=64, dx=player.x+player.w/2-dw/2, dy=player.y-cameraY+player.h-dh;
     ctx.save(); ctx.imageSmoothingEnabled=false;
     if(player.facing<0) {
       ctx.translate(dx+dw,0); ctx.scale(-1,1);
