@@ -37,7 +37,7 @@
 
   let player, platforms, cameraY, highestY, score, running, lastTime, elapsed, jumpQueued;
   const gravity = 1450;
-  const jumpPower = 660;
+  const jumpPower = 1143;
   const moveSpeed = 500;
   const platformW = 225;
   const widePlatformW = 435;
@@ -51,15 +51,15 @@
     const startPlatformY = H-29; // collision surface is 21px above p.y: 50px from the bottom
     const startPlatform = makePlatform(W/2-platformW/2, startPlatformY);
     startPlatform.w = platformW;
-    player = { x:startPlatform.x+startPlatform.w/2-51, y:startPlatformY-32-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
+    player = { x:startPlatform.x+startPlatform.w/2-51, y:startPlatformY-45-144, w:102, h:144, vx:0, vy:0, facing:1, grounded:true, squash:0, anim:"idle", animTime:0, animLock:0 };
     platforms = [startPlatform];
-    let y = startPlatformY-140;
+    let y = startPlatformY-420;
     let lastX = startPlatform.x;
     while (y > -H*2) {
       const next = makePlatform(lastX + random(-230,230), y);
       platforms.push(next);
       lastX=next.x;
-      y-=140;
+      y-=420;
     }
     cameraY=0; highestY=0; score=0; elapsed=0; jumpQueued=false;
     updateHud();
@@ -117,7 +117,7 @@
       const wasGrounded=player.grounded;
       for(const p of platforms) {
         // The visible top edge is at p.y; p.h is only the platform collider thickness.
-        const surfaceY=p.y-32;
+        const surfaceY=p.y-45;
         const newBottom=player.y+player.h;
         if(oldBottom<=surfaceY+8 && newBottom>=surfaceY && player.x+player.w>p.x+7 && player.x<p.x+p.w-7) {
           player.y=surfaceY-player.h; player.vy=0; player.grounded=true;
@@ -151,7 +151,7 @@
     let topMost=Math.min(...platforms.map(p=>p.y));
     while(topMost>cameraY-160) {
       const last=platforms.reduce((a,b)=>a.y<b.y?a:b);
-      topMost-=140;
+      topMost-=420;
       platforms.push(makePlatform(last.x+random(-230,230),topMost));
     }
     platforms=platforms.filter(p=>p.y-cameraY<H+100);
