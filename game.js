@@ -95,7 +95,8 @@
         }
       }
     }
-    if(jumpQueued && player.grounded) { player.vy=-jumpPower; player.grounded=false; player.squash=.08; }\n    jumpQueued=false;\n    player.squash=Math.max(0,player.squash-dt);
+    if(jumpQueued && player.grounded) { player.vy=-jumpPower; player.grounded=false; player.squash=.08; }
+    jumpQueued=false;\n    player.squash=Math.max(0,player.squash-dt);
     const targetCamera=player.y-H*0.43;
     if(targetCamera<cameraY) cameraY+=(targetCamera-cameraY)*Math.min(1,dt*7);
 
